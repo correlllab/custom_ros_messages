@@ -36,6 +36,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/SetHandPose.srv"
   "action/DualArm.action"
   "action/FrameTask.action"
+  "action/GraspFrameTarget.action"  # the arm controller's /grasp_frame_target
   "action/NamedConfig.action"
   "action/HandAdaptiveForce.action"
   "action/ParkerGotoPose.action"

@@ -1,0 +1,34 @@
+# Move each arm's grasp frame to a target pose. Served at /grasp_frame_target by the arm
+# controller that runs (GOLEM's golem_upper_ik or lmg_deploy, never both at once).
+#
+# An arm's grasp frame is its pinch point, rigidly attached to the wrist; each robot names
+# its two in golem_upper_ik's config/<robot>/robot.yaml (grasp_frames).
+#
+# Goal
+# Each arm's grasp-frame target. header.frame_id 'pelvis' is relative to the robot now; any
+# other frame (map, odom) is resolved into the pelvis frame through TF when the goal is
+# accepted. An empty frame_id leaves that arm where it is; at least one arm needs a target.
+geometry_msgs/PoseStamped left
+geometry_msgs/PoseStamped right
+# true: golem_upper_ik plans a collision-free path first (OMPL); lmg_deploy moves directly
+bool plan
+# robot time from the goal's start; the goal aborts when it runs out. 0: the controller's
+# default
+builtin_interfaces/Duration timeout
+---
+# Result
+# true once every targeted arm has stayed within the controller's tolerance for a short
+# settling time. After the goal ends the arms hold where it left them: at the target once
+# reached, where they had got to after a cancel or an abort
+bool success
+# what happened: reached (with the errors), or why the goal was aborted or canceled
+string message
+---
+# Feedback
+# Each arm's error from its target: the distance between the measured grasp frame's origin
+# and the target's (m), and the angle of the rotation between them (rad), both in the pelvis
+# frame. 0 for an arm without a target.
+float32 left_error_m
+float32 left_error_rad
+float32 right_error_m
+float32 right_error_rad
