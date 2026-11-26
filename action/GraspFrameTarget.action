@@ -17,9 +17,24 @@ bool plan
 builtin_interfaces/Duration timeout
 ---
 # Result
-# true once every targeted arm has stayed within the controller's tolerance for a short
-# settling time. After the goal ends the arms hold where it left them: at the target once
-# reached, where they had got to after a cancel or an abort
+# How the goal ended; a caller tells "did not get there" from a fault by this, never by the
+# message. After the goal ends the arms hold where it left them: at the target once reached,
+# where they had got to after a cancel or an abort.
+# a fault (aborted): a goal that cannot run (no target, a non-finite or zero-quaternion
+# target, a transform TF does not give, the controller not ready), a stale robot state, a
+# planning or execution failure, the controller shutting down or faulting. The default, so a
+# result that never set the field reads as a fault
+uint8 FAILED=0
+# every targeted arm stayed within the controller's tolerance for its settling time
+# (succeeded)
+uint8 REACHED=1
+# the goal ended short of its target without a fault (aborted): its timeout ran out before
+# the arms got within tolerance, or the hold is pinned at a joint position limit
+uint8 NOT_REACHED=2
+# a cancel request ended the goal (canceled)
+uint8 CANCELED=3
+uint8 outcome
+# true exactly when outcome is REACHED
 bool success
 # what happened: reached (with the errors), or why the goal was aborted or canceled
 string message
