@@ -7,6 +7,7 @@ find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(action_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(trajectory_msgs REQUIRED)
 
 
 rosidl_generate_interfaces(${PROJECT_NAME}
@@ -32,6 +33,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/SamSegment.srv"
   "srv/GraspGen.srv"
   "srv/SetHandPose.srv"
+  "srv/PlanArmTrajectory.srv"  # golem_ompl's /plan_arm_trajectory
   "action/DualArm.action"
   "action/FrameTask.action"
   "action/GraspFrameTarget.action"  # the arm controller's /grasp_frame_target
@@ -52,7 +54,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "action/SkillTwistKnob.action"
   "action/SkillFrontierExplore.action"
   "action/SkillRetrieveMemory.action"
-  DEPENDENCIES std_msgs sensor_msgs builtin_interfaces geometry_msgs
+  DEPENDENCIES std_msgs sensor_msgs builtin_interfaces geometry_msgs trajectory_msgs
 )
 
 ament_package()

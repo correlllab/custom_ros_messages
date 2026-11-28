@@ -1,0 +1,80 @@
+# Plan a path for one robot's arms that keeps clear of the robot itself. Served at
+# /plan_arm_trajectory by golem_ompl's planner_server, for any arm controller.
+#
+# The server plans in the arms' IK joints (golem_upper_ik's config/<robot>/robot.yaml,
+# enabled_joints): every waypoint and the motion between them keep within the position range
+# the request gives, out of self-collision (the robot's sphere model), and the planner frames
+# within the workspace bounds of the server's controller config (its planner section). The
+# straight joint path is tried first, then OMPL. Every pose is in the pelvis frame.
+#
+# Request
+# The robot's measured state: every body joint by name (golem_safety's robot profile), rad.
+# It places the joints that do not plan (the torso or waist, the legs) and seeds a pose goal's
+# IK ('current'). header.stamp: the robot time of the sample.
+sensor_msgs/JointState measured
+# Where the path starts: every arm joint by name, rad, at the caller's last command (a path
+# from the measured angles would step the command down to where gravity lets the arm sag).
+# The path's first waypoint; the arms that do not move stay here.
+sensor_msgs/JointState start
+# rad: the position range the path keeps within, one value per joint of measured.name, in its
+# order: the caller's command clip range, so no waypoint lies where the clip would cut it.
+# Both empty: the URDF's limits.
+float64[] position_lower
+float64[] position_upper
+# The goal: either a pose for each arm that moves or a joint configuration, never both.
+# Pose goal: each moving arm's grasp-frame target (golem_upper_ik's grasp_frames),
+# header.frame_id 'pelvis'; an empty frame_id keeps that arm at its start. The server solves
+# the IK from its seeds in turn, the measured pose first, then the robot's named configs (in
+# two passes, as golem_upper_ik's IK solver does), and plans to the first converged solution
+# it finds a path to.
+geometry_msgs/PoseStamped left_pose
+geometry_msgs/PoseStamped right_pose
+# Joint goal: every joint of each moving arm by name, rad; an arm whose joints are not named
+# stays at its start. Empty for a pose goal.
+sensor_msgs/JointState goal_joints
+# How the returned path is timed
+# s of robot time between waypoints: the caller's control period (one waypoint per period);
+# must be positive
+float64 dt
+# m/s: the speed of the planner frames along the path (the frame with the longer path sets the
+# duration); 0: the server's planner.moving_speed
+float64 frame_speed
+# rad/s^2 of robot time: the most any joint's velocity changes along the path, from rest at
+# its start to rest at its end; 0: no bound
+float64 max_acceleration
+# Host compute budgets, s of steady time
+# each IK seed's iterations in all (a pose goal); 0: the server's controller.timeout
+float64 ik_timeout
+# OMPL's search for each plan; 0: the server's planner.timeout
+float64 plan_timeout
+---
+# Response
+# How the request ended
+# not served: the request is malformed (a missing or unknown joint, a pose outside the pelvis
+# frame, both goal kinds or neither, a non-finite value), the robot cannot plan (no
+# self-collision model) or the server failed. The default, so an unset outcome reads as an
+# error
+uint8 ERROR=0
+# trajectory holds a valid path to goal
+uint8 PLANNED=1
+# a pose goal that no IK seed converged to within ik_timeout
+uint8 NO_IK_SOLUTION=2
+# no valid path: the start or the goal is invalid (outside the range, in self-collision, the
+# planner frames outside the workspace bounds), or OMPL found none within plan_timeout; for a
+# pose goal, to no converged seed's solution (message: the last one's reason)
+uint8 NO_PATH=3
+uint8 outcome
+# true exactly when outcome is PLANNED
+bool success
+# PLANNED: how ('direct path', or 'success' for OMPL's); otherwise why not
+string message
+# The path: joint_names every arm joint (enabled_joints order), the arms that do not move at
+# their start; one point per waypoint, positions only, the first at the start (clamped into
+# the range), time_from_start = index * dt. Empty unless PLANNED.
+trajectory_msgs/JointTrajectory trajectory
+# The goal configuration of the arm joints, where the path ends (a pose goal's IK solution), as
+# trajectory.joint_names; empty unless PLANNED
+sensor_msgs/JointState goal
+# A pose goal's IK seed whose solution was planned to ('current' or a named config); empty
+# otherwise
+string ik_seed
