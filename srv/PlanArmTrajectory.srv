@@ -10,7 +10,8 @@
 # Request
 # The robot's measured state: every body joint by name (golem_safety's robot profile), rad.
 # It places the joints that do not plan (the torso or waist, the legs) and seeds a pose goal's
-# IK ('current'). header.stamp: the robot time of the sample.
+# IK ('current'). header.stamp: the caller's ROS time when it read the sample (the sim's
+# /clock under use_sim_time).
 sensor_msgs/JointState measured
 # Where the path starts: every arm joint by name, rad, at the caller's last command (a path
 # from the measured angles would step the command down to where gravity lets the arm sag).

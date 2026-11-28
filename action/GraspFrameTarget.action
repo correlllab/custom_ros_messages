@@ -10,7 +10,8 @@
 # accepted. An empty frame_id leaves that arm where it is; at least one arm needs a target.
 geometry_msgs/PoseStamped left
 geometry_msgs/PoseStamped right
-# true: golem_upper_ik plans a collision-free path first (OMPL); lmg_deploy moves directly
+# true: golem_upper_ik moves along a collision-free path that golem_ompl plans first
+# (/plan_arm_trajectory); lmg_deploy moves directly
 bool plan
 # robot time from the goal's start; the goal aborts when it runs out. 0: the controller's
 # default
