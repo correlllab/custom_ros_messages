@@ -1,7 +1,19 @@
-# Request: an image and/or a text prompt (at least one required)
-sensor_msgs/CompressedImage image   # empty (data length 0) when no image
-string prompt                       # empty when no text prompt
+# Ask Gemini about images and/or a text prompt. Served at /gemini_query by model_server's
+# gemini_server. Gemini receives, in this order: `image`, `prompt`, then each of `images`
+# preceded by its caption. A request with none of image, prompt and images is refused.
+#
+# Request
+sensor_msgs/CompressedImage image      # empty (data length 0) when no image
+string prompt                          # empty when no text prompt
+# More images, sent after the prompt in this order, for a question about several frames at
+# full resolution (e.g. ranking memory frames); empty when none.
+sensor_msgs/CompressedImage[] images
+# Text sent immediately before each of `images` (e.g. "Candidate 1 image:"), so the prompt
+# can refer to each image; empty, or one entry per image (an empty entry sends no caption).
+string[] image_captions
+string model                           # Gemini model id for this request; empty: the server's default
 ---
-string response                     # Gemini's text answer
+# Response
+string response                        # Gemini's text answer
 bool success
 string message
