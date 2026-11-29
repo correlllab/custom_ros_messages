@@ -1,0 +1,17 @@
+# Embed images or texts into one vector space. Served at /embed by model_server's
+# embedding_server, whose model (SigLIP by default) has an image tower and a text tower
+# trained into a shared space: the inner product of a text row and an image row is their
+# cosine similarity, so a text query ranks images directly.
+#
+# Request: exactly one of images and texts is non-empty.
+sensor_msgs/CompressedImage[] images   # colour frames (JPEG or PNG), embedded with the image tower
+string[] texts                         # phrases, embedded with the text tower
+---
+# Response
+# Row-major, one row of `dim` values per input, in input order; every row has unit L2 norm.
+# Empty when success is false.
+float32[] embeddings
+uint32 dim                             # values per row (768 for SigLIP base)
+string model                           # the server's model id, e.g. google/siglip-base-patch16-256
+bool success
+string message                         # why not, when success is false

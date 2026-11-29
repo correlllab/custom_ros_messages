@@ -34,6 +34,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/GraspGen.srv"
   "srv/SetHandPose.srv"
   "srv/PlanArmTrajectory.srv"  # golem_ompl's /plan_arm_trajectory
+  "srv/Embed.srv"  # model_server's /embed
   "action/DualArm.action"
   "action/FrameTask.action"
   "action/GraspFrameTarget.action"  # the arm controller's /grasp_frame_target
