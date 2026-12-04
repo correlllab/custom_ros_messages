@@ -49,6 +49,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "action/SkillNavigate.action"
   "action/SkillGrasp.action"
   "action/SkillPickPlace.action"
+  "action/SkillPlace.action"
   "action/SkillPress.action"
   "action/SkillSlideRack.action"
   "action/SkillTurnLever.action"

@@ -1,0 +1,17 @@
+# Release the object a hand holds above a named place target: find the target in the
+# head camera, move the hand to a reachable pose above it and open the hand. Does NOT
+# grasp, lower the object onto the target or retreat afterwards.
+
+# === Goal ===
+string  place_target               # what to release above, e.g. "blue bowl", "plate", "red block"
+string  arm                        # "left" | "right": the hand holding the object; "" or "none" = auto (the hand of the node's last grasp, else the hand closest to the target)
+float32 height                     # optional (>0): m from the target's top face up to the finger contact point at release; 0 = the skill's default
+builtin_interfaces/Duration timeout   # 0 / omitted = no deadline, run to completion
+---
+# === Result ===
+bool    success
+string  message                    # outcome / failure reason
+---
+# === Feedback ===
+string  phase                      # "detect_place_target" | "place" | "release" | "done"
+float32 progress                   # 0.0 .. 1.0
