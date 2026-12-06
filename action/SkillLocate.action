@@ -1,0 +1,20 @@
+# Find a named object and remember where it is, without moving toward it. Looks with the
+# head camera first, then, if the skills node remembers the object, with a hand camera
+# aimed at the remembered spot, then from the fixed hand-camera look postures. A found
+# object is written to the node's object memory (anchored in FAST-LIO's camera_init), so a
+# later grasp or place of it starts from an aimed look.
+
+# === Goal ===
+string  target_object              # object to find, e.g. "red block"
+builtin_interfaces/Duration timeout   # 0 / omitted = no deadline, run to completion
+---
+# === Result ===
+bool    success
+string  message                    # outcome / failure reason, with where the object is
+geometry_msgs/PointStamped position         # object centroid, pelvis frame, at detection
+geometry_msgs/PointStamped anchored         # the same point in the memory's anchor frame (empty frame_id: none)
+string  camera                     # "head" | "left_hand" | "right_hand"; "" when not found
+---
+# === Feedback ===
+string  phase                      # "detect" | "look" | "done"
+float32 progress                   # 0.0 .. 1.0
