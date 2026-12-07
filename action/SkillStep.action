@@ -18,6 +18,7 @@ uint8 TIMEOUT=3                    # the goal's deadline passed
 uint8 CANCELED=4                   # the caller canceled the goal
 uint8 HALTED=5                     # no live safety heartbeat, odometry lost, or Nav2 failed
 uint8 REFUSED=6                    # the move was refused before the base moved (limits, room ahead)
+uint8 UNSTEADY=7                   # the legs are near a joint limit or leaning on: the stance is not safe for arm work
 bool    success
 string  message                    # outcome / failure reason, with the final residual
 uint8   outcome                    # one of the constants above
