@@ -1,0 +1,16 @@
+# Ask Gemini to point to locations matching a prompt in an image. Served at /gemini_point
+# by model_server's gemini_server. Both `image` and `prompt` are required; an empty image
+# or prompt is refused.
+#
+# Request
+sensor_msgs/CompressedImage image      # required image (non-empty)
+string prompt                          # what to point to (e.g. "empty spot on the table")
+string model                           # Gemini model id for this request; empty: the server's default
+---
+# Response
+# Points in pixel coordinates of `image`: x is column [0..width], y is row [0..height], z is 0.
+geometry_msgs/Point[] points
+string[] labels                        # one label per point (empty string if Gemini gave none)
+string raw_response                    # Gemini's raw text answer
+bool success
+string message
