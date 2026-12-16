@@ -1,5 +1,5 @@
-# Pick up a named object. Does NOT lift after grasping; the skill computes the
-# approach and grasp width.
+# Pick up a named object and lift it clear (the skill's lift height, 10 cm); the
+# skill computes the approach and grasp width.
 
 # === Goal ===
 string  target_object              # object to grasp, e.g. "mug", "apple", "bottle"
