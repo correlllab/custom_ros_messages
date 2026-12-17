@@ -1,0 +1,34 @@
+# Move the robot's base a short distance by walking: a side-step, a step back, a small
+# turn. The move is in the base frame (base_footprint: x forward, y left) as it is when
+# the goal is accepted, anchored in odom and tracked on odometry until the base settles.
+# Drives /cmd_vel itself only while Nav2 is idle; a move longer than the skill's cap goes
+# through one Nav2 goal first. Does NOT move the arms beyond 'prep' or avoid obstacles.
+
+# === Goal ===
+float32 dx                         # m forward (+) or back (-), start base frame
+float32 dy                         # m left (+) or right (-), start base frame
+float32 dyaw                       # rad counter-clockwise (+), seen from above
+builtin_interfaces/Duration timeout   # 0 / omitted = a default the skill derives from the distance
+---
+# === Result ===
+uint8 REACHED=0                    # the base settled within tolerance of the target
+uint8 BLOCKED=1                    # another publisher drives /cmd_vel (Nav2 or a teleop)
+uint8 STALLED=2                    # commanded motion but the base did not progress
+uint8 TIMEOUT=3                    # the goal's deadline passed
+uint8 CANCELED=4                   # the caller canceled the goal
+uint8 HALTED=5                     # no live safety heartbeat, odometry lost, or Nav2 failed
+uint8 REFUSED=6                    # the move was refused before the base moved (limits, room ahead)
+uint8 UNSTEADY=7                   # the legs are near a joint limit or leaning on: the stance is not safe for arm work
+uint8 OVERSHOT=8                   # the base ended past its target beyond tolerance: a correction never walks back against the goal's direction
+bool    success
+string  message                    # outcome / failure reason, with the final residual
+uint8   outcome                    # one of the constants above
+float32 moved_dx                   # m the base actually moved, start base frame
+float32 moved_dy                   # m
+float32 moved_dyaw                 # rad
+---
+# === Feedback ===
+string  phase                      # "prep" | "wait_cmd_vel_quiet" | "navigate" | "step" | "settle" | "correct" | "done"
+float32 progress                   # 0.0 .. 1.0
+float32 remaining_distance         # m from the base to the target, live base frame
+float32 remaining_yaw              # rad, |target yaw - base yaw|
