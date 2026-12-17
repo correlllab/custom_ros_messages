@@ -30,6 +30,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/RemovePart.srv"
   "srv/GoHome.srv"
   "srv/GeminiQuery.srv"
+  "srv/GeminiPoint.srv"
   "srv/SamSegment.srv"
   "srv/GraspGen.srv"
   "srv/SetHandPose.srv"
