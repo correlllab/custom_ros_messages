@@ -19,8 +19,9 @@ builtin_interfaces/Duration timeout
 ---
 # Result
 # How the goal ended; a caller tells "did not get there" from a fault by this, never by the
-# message. After the goal ends the arms hold where it left them: at the target once reached,
-# where they had got to after a cancel or an abort.
+# message. After the goal ends the arms hold where it left them: at the target once reached
+# (at the closest pose for REACHED_APPROXIMATE), where they had got to after a cancel or an
+# abort.
 # a fault (aborted): a goal that cannot run (no target, a non-finite or zero-quaternion
 # target, a transform TF does not give, the controller not ready), a stale robot state, a
 # planning or execution failure, the controller shutting down or faulting. The default, so a
@@ -34,6 +35,11 @@ uint8 REACHED=1
 uint8 NOT_REACHED=2
 # a cancel request ended the goal (canceled)
 uint8 CANCELED=3
+# a planned goal (plan true) whose target is out of reach (aborted): the arms moved along a
+# collision-checked path to the closest pose the planner could reach and stayed within the
+# controller's tolerance of it for its settling time; the message gives each arm's remaining
+# error from the target, and the arms hold there
+uint8 REACHED_APPROXIMATE=4
 uint8 outcome
 # true exactly when outcome is REACHED
 bool success

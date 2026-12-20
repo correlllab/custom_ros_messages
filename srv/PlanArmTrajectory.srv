@@ -27,7 +27,10 @@ float64[] position_upper
 # header.frame_id 'pelvis'; an empty frame_id keeps that arm at its start. The server solves
 # the IK from its seeds in turn, the measured pose first, then the robot's named configs (in
 # two passes, as golem_upper_ik's IK solver does), and plans to the first converged solution
-# it finds a path to.
+# it finds a path to. When no seed converges (a target out of reach), it plans instead to the
+# closest pose the IK got to: the seeds' best attempts in order of least error, the first one
+# whose configuration and path pass every check (the range, self-collision, the workspace
+# bounds and the obstacles, with no clearance kept around the target).
 geometry_msgs/PoseStamped left_pose
 geometry_msgs/PoseStamped right_pose
 # Joint goal: every joint of each moving arm by name, rad; an arm whose joints are not named
@@ -58,24 +61,37 @@ float64 plan_timeout
 uint8 ERROR=0
 # trajectory holds a valid path to goal
 uint8 PLANNED=1
-# a pose goal that no IK seed converged to within ik_timeout
+# a pose goal that no IK seed converged to within ik_timeout, and none of whose closest
+# attempts could be planned to (message: why)
 uint8 NO_IK_SOLUTION=2
 # no valid path: the start or the goal is invalid (outside the range, in self-collision, the
 # planner frames outside the workspace bounds), or OMPL found none within plan_timeout; for a
 # pose goal, to no converged seed's solution (message: the last one's reason)
 uint8 NO_PATH=3
+# a pose goal out of reach: trajectory holds a valid path to the closest pose the IK got to
+# (Request, pose goal); the *_error_* fields and message give how far each grasp frame ends
+# from its target
+uint8 PLANNED_APPROXIMATE=4
 uint8 outcome
 # true exactly when outcome is PLANNED
 bool success
-# PLANNED: how ('direct path', or 'success' for OMPL's); otherwise why not
+# PLANNED: how ('direct path', or 'success' for OMPL's); PLANNED_APPROXIMATE: that, and each
+# arm's remaining error; otherwise why not
 string message
 # The path: joint_names every arm joint (enabled_joints order), the arms that do not move at
 # their start; one point per waypoint, positions only, the first at the start (clamped into
-# the range), time_from_start = index * dt. Empty unless PLANNED.
+# the range), time_from_start = index * dt. Empty unless PLANNED or
+# PLANNED_APPROXIMATE.
 trajectory_msgs/JointTrajectory trajectory
 # The goal configuration of the arm joints, where the path ends (a pose goal's IK solution), as
-# trajectory.joint_names; empty unless PLANNED
+# trajectory.joint_names; empty unless PLANNED or PLANNED_APPROXIMATE
 sensor_msgs/JointState goal
 # A pose goal's IK seed whose solution was planned to ('current' or a named config); empty
 # otherwise
 string ik_seed
+# PLANNED_APPROXIMATE: each arm's grasp frame at the path's end, its distance (m) and the angle
+# of the rotation (rad) from its target, pelvis frame; 0 otherwise and for an arm without one
+float64 left_error_m
+float64 left_error_rad
+float64 right_error_m
+float64 right_error_rad
