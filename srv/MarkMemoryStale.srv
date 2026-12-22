@@ -1,0 +1,8 @@
+# Tell the visual memory that an object is no longer where some frames showed it. The frames
+# stay in the memory and still answer other queries; SkillRetrieveMemory leaves them out for
+# this query (compared ignoring case and surrounding space). The marks are kept with the memory.
+string query                # the object's name, as SkillRetrieveMemory's query
+string[] memory_ids         # frames (SkillRetrieveMemory's memory_ids) it was looked for from and not found
+---
+bool success                # false: empty query or an unknown memory_id; nothing is then marked
+string message              # what was marked, or why nothing was

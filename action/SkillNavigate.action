@@ -3,6 +3,7 @@
 # === Goal ===
 string  target_object              # named destination, e.g. "sink", "stove", "fridge"
 builtin_interfaces/Duration timeout
+builtin_interfaces/Duration explore_timeout   # most time spent exploring for an object neither in view nor remembered; 0 = the skills node's default. timeout, when set, still bounds the whole skill
 ---
 # === Result ===
 bool    success

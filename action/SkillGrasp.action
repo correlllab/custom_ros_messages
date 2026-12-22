@@ -8,6 +8,7 @@ bool    top_down                   # optional: skip graspgen and grasp from abov
 float32 min_downward_pitch_deg     # optional (>0): keep only grasps approaching at least this far below horizontal
 bool    visual_servo               # optional: align on the object with the hand camera at the pre-grasp, then close there instead of descending
 builtin_interfaces/Duration timeout   # 0 / omitted = no deadline, run to completion
+builtin_interfaces/Duration explore_timeout   # most time spent exploring for an object neither in view nor remembered; 0 = the skills node's default. timeout, when set, still bounds the whole skill
 ---
 # === Result ===
 bool    success

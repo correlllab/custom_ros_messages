@@ -1,5 +1,6 @@
 # Query the robot's persistent visual memory. Capturing and indexing run
 # continuously in the spatial-memory node; this action only performs retrieval.
+# Frames marked stale for the query (srv/MarkMemoryStale) are left out.
 
 # === Goal ===
 string query                         # text such as "find the current mug"
@@ -7,6 +8,7 @@ int32 top_k                          # number of results (0 -> node default)
 bool rerank                          # request optional Gemini reranking
 string time_from                     # optional HH:MM:SS or ISO8601 lower bound
 string time_to                       # optional HH:MM:SS or ISO8601 upper bound
+string after_memory_id               # only frames stored after this one; empty = all
 ---
 # === Result ===
 bool success
