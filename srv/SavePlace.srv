@@ -1,0 +1,8 @@
+# Save the map the robot is in now, with its confirmed workspace polygon, as a named place
+# (golem_slam's /places/save). The robot should stand still. Nothing is left behind on failure.
+string name                 # letters, digits, "_" and "-"; the place's folder
+bool overwrite              # false: refuse a name that exists; true: replace that place
+---
+bool success
+string message              # what was saved, or why nothing was
+string path                 # the place's folder on the robot's computer; empty on failure
