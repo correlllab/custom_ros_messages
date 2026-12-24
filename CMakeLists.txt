@@ -12,6 +12,9 @@ find_package(trajectory_msgs REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Dummy.msg"            # add .msg files if any
+  "msg/ArmGuardStatus.msg"  # golem_safety: the arm guard's checks
+  "msg/ArmHold.msg"         # golem_safety: safety_node holds the arms
+  "msg/ArmResume.msg"       # golem_safety: a controller asks it to let go
   "msg/Detection.msg"
   "msg/DetectionBundle.msg"
   "msg/MotorCmd.msg"
