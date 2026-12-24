@@ -1,5 +1,5 @@
 # safety_node to the controllers: whether it holds the upper body, instead of relaying the controller's arm commands.
-# The legs' commands always pass. A state, repeated at 50 Hz and sent on each change.
+# The legs' commands always pass. A state, repeated at 50 Hz.
 
 builtin_interfaces/Time stamp   # robot time
 bool guard_alive                # the arm guard runs and its newest status is fresh
