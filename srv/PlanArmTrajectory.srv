@@ -1,21 +1,24 @@
-# Plan a path for one robot's arms that keeps clear of the robot itself. Served at
-# /plan_arm_trajectory by golem_ompl's planner_server, for any arm controller.
+# Plan a path for one robot's upper body (torso/waist + arms) that keeps clear of the robot
+# itself and observed obstacles. Served at /plan_arm_trajectory by golem_ompl's
+# arm_planner_server, for any upper-body or arm controller.
 #
-# The server plans in the arms' IK joints (golem_upper_ik's config/<robot>/robot.yaml,
-# enabled_joints): every waypoint and the motion between them keep within the position range
-# the request gives, out of self-collision (the robot's sphere model), and the planner frames
-# within the workspace bounds of the server's controller config (its planner section). The
-# straight joint path is tried first, then OMPL. Every pose is in the pelvis frame.
+# The server runs one unified upper-body planner (torso/waist + both arms) using direct
+# smoothstep planning followed by OMPL RRTConnect. Every waypoint and the motion between them
+# keep within the position range the request gives, out of self-collision (the robot's sphere
+# model, following the torso/waist), clear of configured obstacle clouds, and within any
+# configured workspace bounds. Every pose is in the pelvis frame.
 #
 # Request
 # The robot's measured state: every body joint by name (golem_safety's robot profile), rad.
-# It places the joints that do not plan (the torso or waist, the legs) and seeds a pose goal's
-# IK ('current'). header.stamp: the caller's ROS time when it read the sample (the sim's
-# /clock under use_sim_time).
+# It places the joints that do not plan (the legs, and the torso/waist when omitted from
+# start) and seeds a pose goal's IK ('current'). header.stamp: the caller's ROS time when it
+# read the sample (the sim's /clock under use_sim_time).
 sensor_msgs/JointState measured
-# Where the path starts: every arm joint by name, rad, at the caller's last command (a path
-# from the measured angles would step the command down to where gravity lets the arm sag).
-# The path's first waypoint; the arms that do not move stay here.
+# Where the path starts: every arm joint — or every upper-body joint (torso/waist + both arms)
+# — by name, rad, at the caller's last command (a path from the measured angles would step the
+# command down to where gravity lets the arm sag). Naming the torso/waist joints in start
+# includes them in planning for both pose goals and joint goals; naming only arm joints pins
+# the torso/waist at measured. The path's first waypoint; untargeted joints stay here.
 sensor_msgs/JointState start
 # rad: the position range the path keeps within, one value per joint of measured.name, in its
 # order: the caller's command clip range, so no waypoint lies where the clip would cut it.
@@ -33,8 +36,8 @@ float64[] position_upper
 # bounds and the obstacles, with no clearance kept around the target).
 geometry_msgs/PoseStamped left_pose
 geometry_msgs/PoseStamped right_pose
-# Joint goal: every joint of each moving arm by name, rad; an arm whose joints are not named
-# stays at its start. Empty for a pose goal.
+# Joint goal: every joint of each moving arm by name, plus any torso/waist joints that move
+# (when start includes them), rad; unnamed joints stay at start. Empty for a pose goal.
 sensor_msgs/JointState goal_joints
 # How the returned path is timed
 # s of robot time between waypoints: the caller's control period (one waypoint per period);
@@ -78,12 +81,12 @@ bool success
 # PLANNED: how ('direct path', or 'success' for OMPL's); PLANNED_APPROXIMATE: that, and each
 # arm's remaining error; otherwise why not
 string message
-# The path: joint_names every arm joint (enabled_joints order), the arms that do not move at
-# their start; one point per waypoint, positions only, the first at the start (clamped into
-# the range), time_from_start = index * dt. Empty unless PLANNED or
-# PLANNED_APPROXIMATE.
+# The path: joint_names match the space of start (upper_joints when start includes the
+# torso/waist, else arm_joints), untargeted joints held at start; one point per waypoint,
+# positions only, the first at the start (clamped into the range), time_from_start = index *
+# dt. Empty unless PLANNED or PLANNED_APPROXIMATE.
 trajectory_msgs/JointTrajectory trajectory
-# The goal configuration of the arm joints, where the path ends (a pose goal's IK solution), as
+# The goal configuration where the path ends (a pose goal's IK solution), as
 # trajectory.joint_names; empty unless PLANNED or PLANNED_APPROXIMATE
 sensor_msgs/JointState goal
 # A pose goal's IK seed whose solution was planned to ('current' or a named config); empty
