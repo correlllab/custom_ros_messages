@@ -2,7 +2,9 @@
 # controller that runs (GOLEM's golem_upper_ik or lmg_deploy, never both at once).
 #
 # An arm's grasp frame is its pinch point, rigidly attached to the wrist; each robot names
-# its two in golem_upper_ik's config/<robot>/robot.yaml (grasp_frames).
+# its two in golem_upper_ik's config/<robot>/robot.yaml (grasp_frames). Both controllers
+# move directly toward the commanded pose; collision-free path planning lives outside the
+# arm controllers (golem_ompl's /plan_arm_trajectory, called by golem_skills).
 #
 # Goal
 # Each arm's grasp-frame target. header.frame_id 'pelvis' is relative to the robot now; any
@@ -10,22 +12,18 @@
 # accepted. An empty frame_id leaves that arm where it is; at least one arm needs a target.
 geometry_msgs/PoseStamped left
 geometry_msgs/PoseStamped right
-# true: golem_upper_ik moves along a collision-free path that golem_ompl plans first
-# (/plan_arm_trajectory); lmg_deploy moves directly
-bool plan
 # robot time from the goal's start; the goal aborts when it runs out. 0: the controller's
 # default
 builtin_interfaces/Duration timeout
 ---
 # Result
 # How the goal ended; a caller tells "did not get there" from a fault by this, never by the
-# message. After the goal ends the arms hold where it left them: at the target once reached
-# (at the closest pose for REACHED_APPROXIMATE), where they had got to after a cancel or an
-# abort.
+# message. After the goal ends the arms hold where it left them: at the target once reached,
+# where they had got to after a cancel or an abort.
 # a fault (aborted): a goal that cannot run (no target, a non-finite or zero-quaternion
-# target, a transform TF does not give, the controller not ready), a stale robot state, a
-# planning or execution failure, the controller shutting down or faulting. The default, so a
-# result that never set the field reads as a fault
+# target, a transform TF does not give, the controller not ready), a stale robot state, an
+# execution failure, the controller shutting down or faulting. The default, so a result that
+# never set the field reads as a fault
 uint8 FAILED=0
 # every targeted arm stayed within the controller's tolerance for its settling time
 # (succeeded)
@@ -35,11 +33,6 @@ uint8 REACHED=1
 uint8 NOT_REACHED=2
 # a cancel request ended the goal (canceled)
 uint8 CANCELED=3
-# a planned goal (plan true) whose target is out of reach (aborted): the arms moved along a
-# collision-checked path to the closest pose the planner could reach and stayed within the
-# controller's tolerance of it for its settling time; the message gives each arm's remaining
-# error from the target, and the arms hold there
-uint8 REACHED_APPROXIMATE=4
 uint8 outcome
 # true exactly when outcome is REACHED
 bool success
