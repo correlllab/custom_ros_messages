@@ -1,8 +1,9 @@
 # Move each arm's grasp frame to a target pose. Served at /grasp_frame_target by the arm
-# controller that runs (GOLEM's golem_upper_ik or lmg_deploy, never both at once).
+# controller that runs (golem_control's upper_control_node or whole_body_control_node, never
+# both at once).
 #
 # An arm's grasp frame is its pinch point, rigidly attached to the wrist; each robot names
-# its two in golem_upper_ik's config/<robot>/robot.yaml (grasp_frames). Both controllers
+# its two in golem_control's config/<robot>/robot.yaml (grasp_frames). Both controllers
 # move directly toward the commanded pose; collision-free path planning lives outside the
 # arm controllers (golem_ompl's /plan_arm_trajectory, called by golem_skills).
 #
@@ -19,7 +20,9 @@ builtin_interfaces/Duration timeout
 # Result
 # How the goal ended; a caller tells "did not get there" from a fault by this, never by the
 # message. After the goal ends the arms hold where it left them: at the target once reached,
-# where they had got to after a cancel or an abort.
+# where they had got to after a cancel or an abort. Only another goal still running moves
+# them on: the newer one after REPLACED, or the older one when a newer one is refused or fails
+# before it moved anything.
 # a fault (aborted): a goal that cannot run (no target, a non-finite or zero-quaternion
 # target, a transform TF does not give, the controller not ready), a stale robot state, an
 # execution failure, the controller shutting down or faulting. The default, so a result that
@@ -33,6 +36,11 @@ uint8 REACHED=1
 uint8 NOT_REACHED=2
 # a cancel request ended the goal (canceled)
 uint8 CANCELED=3
+# the pose cannot be carried out: no joint solution, or one that touches the robot's own body
+# (aborted). The arms did not move for this goal; another one may work
+uint8 REFUSED=4
+# a newer goal for at least the same arms took over (aborted); the arms go on to that one
+uint8 REPLACED=5
 uint8 outcome
 # true exactly when outcome is REACHED
 bool success
