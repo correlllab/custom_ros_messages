@@ -9,8 +9,8 @@ string text                # text/concept prompt; empty when none
 ---
 sensor_msgs/Image mask     # mono8, 0/255, same HxW as the input image
 float32 score              # confidence of the returned mask
-# Without a box: how many separate objects fit the text about as well as the returned one,
-# itself included. Above 1 the text alone does not say which is meant.
+# How many separate objects fit the positive box, or without one the text, about as well as
+# the returned one, itself included. Above 1 the prompt does not say which is meant.
 uint32 alike
 bool success
 string message
