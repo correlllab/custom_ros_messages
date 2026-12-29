@@ -41,6 +41,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/Embed.srv"  # model_server's /embed
   "srv/MarkMemoryStale.srv"  # golem_object_memory's stale marks
   "srv/SavePlace.srv"  # golem_slam's /places/save
+  "srv/PointObject.srv"  # golem_skills' /golem_skills/point_object
   "action/DualArm.action"
   "action/FrameTask.action"
   "action/GraspFrameTarget.action"  # the arm controller's /grasp_frame_target

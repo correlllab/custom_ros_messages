@@ -1,0 +1,22 @@
+# Tell golem_skills where an object is in one picture, so that a skill can find it by name
+# later. Served at /golem_skills/point_object. Nothing moves. The picture travels with its
+# depth and its camera's pose, so it may be seconds old and the robot may have swayed since.
+# The object goes into the node's own memory, not into golem_object_memory's.
+
+# Request
+string name                            # what later goals call it, e.g. "blue block"
+string camera                          # "head" | "left_hand" | "right_hand"
+sensor_msgs/CompressedImage image      # colour; header.stamp is when it was taken
+sensor_msgs/CompressedImage depth      # compressedDepth, 16UC1 mm, aligned to the colour image
+sensor_msgs/CameraInfo camera_info     # of the colour image
+# Both poses at image.header.stamp, in the odometry frame (header.frame_id "camera_init"):
+geometry_msgs/PoseStamped camera_pose  # of the depth's optical frame
+geometry_msgs/PoseStamped pelvis_pose
+float32[4] box                         # pixels of `image` around the object: x1, y1, x2, y2
+bool surface                           # the box marks a free spot to place on: no object, no mask
+---
+# Response
+bool success
+string message                         # what was found, or why nothing was remembered
+geometry_msgs/PointStamped position    # centre of what the camera saw of it, odometry frame
+geometry_msgs/Vector3 size             # m, of what the camera saw: along the pelvis's x, y and z
