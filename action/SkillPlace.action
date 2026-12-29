@@ -3,11 +3,11 @@
 # the hand. Does NOT grasp, lower the object onto the target or retreat afterwards.
 
 # === Goal ===
-string  place_target               # what to release above, e.g. "blue bowl", "red block", or with use_pointing=true a surface prompt like "empty spot on the table"
+string  place_target               # what to release above, e.g. "blue bowl", "red block", or with use_pointing=true the name of a spot given to /golem_skills/point_object
 string  arm                        # "left" | "right": the hand holding the object; "" or "none" = auto (the hand of the node's last grasp, else the hand closest to the target)
 float32 height                     # optional (>0): m from the target's top face up to the finger contact point at release; 0 = the skill's default
 builtin_interfaces/Duration timeout   # 0 / omitted = no deadline, run to completion
-bool    use_pointing               # optional (default false): use /gemini_point instead of Gemini box + SAM mask, e.g. to place on an open spot on a table/surface
+bool    use_pointing               # optional (default false): place_target is a pointed spot on a bare surface, taken from the memory, not looked for
 ---
 # === Result ===
 bool    success
