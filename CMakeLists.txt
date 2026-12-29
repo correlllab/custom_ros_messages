@@ -15,6 +15,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/ArmGuardStatus.msg"  # golem_safety: the arm guard's checks
   "msg/ArmHold.msg"         # golem_safety: safety_node holds the arms
   "msg/ArmResume.msg"       # golem_safety: a controller asks it to let go
+  "msg/HandWrench.msg"      # golem_safety: the wrench on a hand
   "msg/Detection.msg"
   "msg/DetectionBundle.msg"
   "msg/MotorCmd.msg"
