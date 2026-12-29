@@ -57,6 +57,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "action/SkillStep.action"
   "action/SkillLocate.action"
   "action/SkillFrontierExplore.action"
+  "action/SkillApplyWrench.action"
   "action/SkillRetrieveMemory.action"
   DEPENDENCIES std_msgs sensor_msgs builtin_interfaces geometry_msgs trajectory_msgs
 )

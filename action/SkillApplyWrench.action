@@ -1,0 +1,49 @@
+# Push or turn with one hand: raise a wrench at the hand's pinch point until it is reached, then
+# hold it for hold_time and take it away again. The feet stay where they are; only the arm works.
+# The hand must already touch what it pushes on, or nearly: it moves at most max_way
+# and turns at most max_turn.
+#
+# The wrench is estimated from the arm's motor torques. The estimate ASSUMES THAT NOTHING ELSE
+# TOUCHES THE HAND OR THE ARM: a forearm lying on a counter, or a held object, counts as a push.
+
+# === Goal ===
+string  arm                        # "left" | "right"
+geometry_msgs/WrenchStamped wrench # what the hand is to do to its surroundings: force N, torque N*m.
+                                   # header.frame_id is required and gives the directions of the
+                                   # axes only: the wrench acts at the hand's pinch point
+                                   # (<arm>_grasp_frame) whatever the frame. The directions follow
+                                   # the frame while the goal runs: a hand frame turns with the
+                                   # hand, pelvis with the robot, odom and map stay in the room.
+                                   # Above the skill's limits (force, torque) the goal is refused.
+float32 max_way                    # m the hand may move from where it starts; 0 = the skill's default
+float32 max_turn                   # rad the hand may turn from where it starts; 0 = the skill's default
+builtin_interfaces/Duration hold_time   # how long the reached wrench is held; 0 = not at all
+builtin_interfaces/Duration timeout     # robot time from the start to the wrench's end; 0 = the skill's default
+---
+# === Result ===
+# Whatever the outcome, the hand's last goal is the pose it was measured at: it does not go on pushing. What the stance
+# bears can be less than the skill's limits, and pulling tips the robot sooner than pushing.
+uint8 FAILED=0                     # a fault inside the skill; also what a result that never set the field says
+uint8 REACHED=1                    # the wrench was reached and held for hold_time
+uint8 WAY_USED=2                   # the hand moved max_way or turned max_turn first: what it pushed on gave way, or
+                                   # was not there
+uint8 TIMEOUT=3                    # the time ran out first
+uint8 REFUSED=4                    # refused before the hand moved: no or an unknown frame, no wrench, above the
+                                   # limits, no valid estimate, no fresh odometry
+uint8 ESTIMATE_LOST=5              # the estimate became invalid while pushing (a wrist on its stop, a fast move), or
+                                   # shows that something else touches the hand: the hand eased off
+uint8 UNSTEADY=6                   # the robot began to lean or drift, or its odometry went silent: the hand let go
+uint8 HALTED=7                     # no live safety heartbeat, or the arm controller stopped the arm
+uint8 CANCELED=8                   # the caller canceled the goal
+bool    success                    # true exactly when outcome is REACHED
+string  message                    # why it ended, in words
+uint8   outcome                    # one of the constants above
+geometry_msgs/WrenchStamped reached   # the largest wrench along the asked one, in the goal's frame
+float32 error                      # one standard deviation of the estimate along the asked wrench, as a share of it
+float32 way                        # m the hand moved from its start to the end
+float32 turn                       # rad the hand turned from its start to the end
+---
+# === Feedback ===
+string  phase                      # "raise" | "hold" | "release" | "done"
+float32 progress                   # the estimated wrench along the asked one, as a share of it
+float32 way                        # m moved so far

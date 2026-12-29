@@ -16,6 +16,11 @@ bool    success
 string  message                    # outcome / failure reason, with where the object is
 geometry_msgs/PointStamped position         # object centroid, pelvis frame, at detection
 geometry_msgs/PointStamped anchored         # the same point in the memory's anchor frame (empty frame_id: none)
+geometry_msgs/PoseStamped pose     # `anchored`'s point with the x axis straight out of the object's surface there,
+                                   # toward the camera that saw it, and z as near up as that allows: -x pushes on the
+                                   # object, +x pulls it. Empty frame_id: no direction, the surface seen is too small or
+                                   # too curved for one
+float32 surface_error              # rad, how far the x axis may be off (one standard deviation); 0 without a direction
 string  camera                     # "head" | "left_hand" | "right_hand"; "" when not found
 ---
 # === Feedback ===
