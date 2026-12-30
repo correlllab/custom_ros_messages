@@ -1,0 +1,16 @@
+# Draw both arms in close to the body, so that the robot fits through a narrow way: Nav2's outline then is
+# little more than the body's own. The arms go by a planned path that keeps clear of what is mapped; without
+# one nothing moves. A hand that holds something never opens. No walk does this by itself.
+
+# === Goal ===
+builtin_interfaces/Duration timeout   # 0 / omitted = no deadline, run to completion
+---
+# === Result ===
+bool    success                    # true only once both arms are measured to be in
+string  message                    # how wide the robot is now and was before, or why not, and which arm stands out
+float32 width_before               # m, the width of Nav2's outline before the move; 0 = not known
+float32 width_after                # m, the same after it; 0 = not known
+---
+# === Feedback ===
+string  phase                      # "plan_and_move" | "measure" | "done"
+float32 progress                   # 0.0 .. 1.0
